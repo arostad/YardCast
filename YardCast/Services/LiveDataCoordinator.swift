@@ -111,7 +111,7 @@ final class LiveDataCoordinator {
             switch message {
             case .obsST(let obs):
                 let trend = pressureTrend.record(millibars: obs.stationPressureMB, at: receivedAt)
-                var built = LiveConditionsBuilder.fromUDP(obs: obs, source: .local, pressureTrend: trend)
+                let built = LiveConditionsBuilder.fromUDP(obs: obs, source: .local, pressureTrend: trend)
                 appModel.liveConditions = built
             case .rapidWind(let wind):
                 guard var conditions = appModel.liveConditions else { return }
@@ -131,7 +131,7 @@ final class LiveDataCoordinator {
 
     private func handleWebSocketMessage(_ data: Data) {
         guard appModel.connectionMode != .localOnly else { return }
-        guard let serial = selectedDeviceSerial else { return }
+        guard selectedDeviceSerial != nil else { return }
         guard case .cloud = resolvedSource(now: Date()) else { return }
         guard let routed = try? TempestWebSocketMessageRouter.route(data: data) else { return }
         lastCloudAt = Date()
@@ -199,7 +199,8 @@ final class LiveDataCoordinator {
             location.registerTempestStation(station.stationID)
             for device in station.devices {
                 location.registerTempestDevice(device.deviceID)
-                if device.deviceType.lowercased().contains("hb") || device.deviceType.lowercased().contains("hub") {
+                let type = device.deviceType.lowercased()
+                if type == "hb" || type.contains("hub") {
                     location.registerUDPHubSerial(device.serialNumber)
                 } else {
                     location.registerUDPDeviceSerial(device.serialNumber)

@@ -3,7 +3,7 @@ import YardCastCore
 
 enum DemoLiveDataSource {
     static func conditions(now: Date = Date()) -> LiveConditions {
-        var conditions = LiveConditions(
+        let conditions = LiveConditions(
             source: .demo,
             updatedAt: now.addingTimeInterval(-12),
             airTemperatureC: 22.37,
