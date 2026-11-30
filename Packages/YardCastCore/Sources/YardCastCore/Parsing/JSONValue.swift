@@ -35,26 +35,36 @@ enum JSONValue {
         return first.map { Raw($0) }
     }
 
-    struct Raw: Sendable {
-        let value: Any?
+    struct Raw {
+        private let storage: JSONScalar?
 
         init(_ value: Any?) {
-            self.value = value
+            switch value {
+            case let number as Double:
+                storage = .number(number)
+            case let number as Int:
+                storage = .number(Double(number))
+            case let number as NSNumber:
+                storage = .number(number.doubleValue)
+            case is NSNull:
+                storage = .null
+            default:
+                storage = nil
+            }
         }
 
         var asDouble: Double? {
-            switch value {
-            case let number as Double:
-                return number
-            case let number as Int:
-                return Double(number)
-            case let number as NSNumber:
-                return number.doubleValue
-            case is NSNull:
-                return nil
-            default:
+            switch storage {
+            case let .number(value):
+                return value
+            case .null, nil:
                 return nil
             }
         }
+    }
+
+    private enum JSONScalar: Sendable {
+        case number(Double)
+        case null
     }
 }
