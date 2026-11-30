@@ -102,6 +102,6 @@
 		YC0000000000000000000041P /* YardCastCore */ = {isa = XCSwiftPackageProductDependency; package = YC0000000000000000000040 /* XCLocalSwiftPackageReference "YardCastCore" */; productName = YardCastCore; };
 		YC0000000000000000000042P /* YardCastCore */ = {isa = XCSwiftPackageProductDependency; package = YC0000000000000000000040 /* XCLocalSwiftPackageReference "YardCastCore" */; productName = YardCastCore; };
 /* End XCSwiftPackageProductDependency section */
-	}};
+	};
 	rootObject = YC0000000000000000000001 /* Project object */;
 }

@@ -137,7 +137,7 @@ proj += "/* End XCLocalSwiftPackageReference section */\n\n/* Begin XCSwiftPacka
 proj += f"\t\t{IDS['coreDepApp']}P /* YardCastCore */ = {{isa = XCSwiftPackageProductDependency; productName = YardCastCore; }};\n"
 proj += f"\t\t{IDS['coreDepWidget']}P /* YardCastCore */ = {{isa = XCSwiftPackageProductDependency; productName = YardCastCore; }};\n"
 proj += "/* End XCSwiftPackageProductDependency section */\n"
-proj += "\t}};\n\trootObject = " + IDS["project"] + " /* Project object */;\n}\n"
+proj += "\t};\n\trootObject = " + IDS["project"] + " /* Project object */;\n}\n"
 
 # Missing build file entries for assets - append manually
 asset_build = "\t\tYCASSETBUILD /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = YCASSETS /* Assets.xcassets */; };\n"
