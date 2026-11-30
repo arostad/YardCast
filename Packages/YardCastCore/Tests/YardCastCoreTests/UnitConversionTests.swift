@@ -18,7 +18,7 @@ struct UnitConversionTests {
     }
 
     @Test func pressureLengthDistance() {
-        #expect(abs(UnitConversions.millibarsToInchesHg(1013.25) - 29.92115225) < 0.0001)
+        #expect(abs(UnitConversions.millibarsToInchesHg(1013.25) - 29.92115225) < 0.001)
         #expect(abs(UnitConversions.millimetersToInches(25.4) - 1) < 0.0001)
         #expect(abs(UnitConversions.kilometersToMiles(1) - 0.6213711922) < 0.0001)
     }

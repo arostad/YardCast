@@ -9,7 +9,10 @@ private enum FixtureError: Error {
 @Suite("Tempest parsers (doc example fixtures)")
 struct ParserTests {
     private func fixtureData(_ name: String) throws -> Data {
-        guard let url = Bundle.module.url(forResource: name, withExtension: "json", subdirectory: "Fixtures") else {
+        let url =
+            Bundle.module.url(forResource: name, withExtension: "json", subdirectory: "Fixtures")
+            ?? Bundle.module.url(forResource: name, withExtension: "json")
+        guard let url else {
             throw FixtureError.missing(name)
         }
         return try Data(contentsOf: url)
