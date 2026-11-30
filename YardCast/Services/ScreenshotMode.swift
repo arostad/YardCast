@@ -1,5 +1,5 @@
 import AppKit
-import Foundation
+import SwiftUI
 
 enum ScreenshotMode {
     static var isEnabled: Bool {
@@ -18,33 +18,74 @@ enum ScreenshotMode {
     @MainActor
     static func captureDelayedWindows() {
         Task {
-            try? await Task.sleep(nanoseconds: 2_000_000_000)
-            captureWindows()
+            try? await Task.sleep(nanoseconds: 1_000_000_000)
+            renderHeadlessScreenshots()
+            captureWindowsIfPresent()
         }
     }
 
     @MainActor
-    private static func captureWindows() {
+    private static func renderHeadlessScreenshots() {
         try? FileManager.default.createDirectory(at: outputDirectory, withIntermediateDirectories: true)
-        for app in NSApplication.shared.windows {
-            let scale = app.backingScaleFactor
-            guard let rep = app.contentView?.bitmapImageRepForCachingDisplay(in: app.contentView?.bounds ?? .zero) else { continue }
-            app.contentView?.cacheDisplay(in: app.contentView?.bounds ?? .zero, to: rep)
+        let mode = NSApp.effectiveAppearance.name == .darkAqua ? "dark" : "light"
+        let model = demoModel()
+
+        let scenes: [(String, AnyView)] = [
+            ("dashboard", AnyView(DashboardView().environment(model).frame(width: 860, height: 640))),
+            ("settings", AnyView(SettingsView(model: model, onSaveToken: { _ in }, onSelectionChanged: {}).frame(width: 520, height: 580))),
+            ("menu-bar-popover", AnyView(MenuBarLiveView().environment(model).environment(AppController()).frame(width: 320))),
+        ]
+
+        for (name, view) in scenes {
+            let renderer = ImageRenderer(content: view)
+            renderer.scale = 2
+            guard let image = renderer.nsImage,
+                  let tiff = image.tiffRepresentation,
+                  let bitmap = NSBitmapImageRep(data: tiff),
+                  let data = bitmap.representation(using: .png, properties: [:]) else {
+                continue
+            }
+            let url = outputDirectory.appendingPathComponent("\(name)-\(mode)@2x.png")
+            try? data.write(to: url)
+        }
+    }
+
+    @MainActor
+    private static func demoModel() -> AppModel {
+        let model = AppModel()
+        model.isDemoMode = true
+        model.locations = DemoLiveDataSource.sampleLocations
+        model.selectedLocationID = model.locations.first?.id
+        model.liveConditions = DemoLiveDataSource.conditions()
+        model.discoveredHubs = DemoLiveDataSource.sampleHubs
+        model.cloudStations = DemoLiveDataSource.sampleStations
+        model.tokenConfigured = true
+        return model
+    }
+
+    @MainActor
+    private static func captureWindowsIfPresent() {
+        for window in NSApplication.shared.windows {
+            let scale = window.backingScaleFactor
+            guard let rep = window.contentView?.bitmapImageRepForCachingDisplay(in: window.contentView?.bounds ?? .zero) else { continue }
+            window.contentView?.cacheDisplay(in: window.contentView?.bounds ?? .zero, to: rep)
             let image = NSImage(size: rep.size)
             image.addRepresentation(rep)
             let mode = NSApp.effectiveAppearance.name == .darkAqua ? "dark" : "light"
-            let title = (app.title.isEmpty ? "window" : app.title)
+            let title = (window.title.isEmpty ? "window" : window.title)
                 .lowercased()
                 .replacingOccurrences(of: " ", with: "-")
-            let url = outputDirectory.appendingPathComponent("\(title)-\(mode)@\(Int(scale))x.png")
+            let url = outputDirectory.appendingPathComponent("\(title)-window-\(mode)@\(Int(scale))x.png")
             if let tiff = image.tiffRepresentation,
                let bitmap = NSBitmapImageRep(data: tiff),
                let data = bitmap.representation(using: .png, properties: [:]) {
                 try? data.write(to: url)
             }
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
-            NSApp.terminate(nil)
+        if ProcessInfo.processInfo.arguments.contains("-YardCastScreenshotMode") {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                NSApp.terminate(nil)
+            }
         }
     }
 }

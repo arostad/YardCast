@@ -18,11 +18,13 @@ capture_appearance() {
   export YARDCAST_DEMO_DATA=1
   export YARDCAST_SCREENSHOT_DIR="${OUT}/${mode}"
   mkdir -p "$YARDCAST_SCREENSHOT_DIR"
-  /usr/bin/open -n -g "$APP" --args -YardCastScreenshotMode
-  # App terminates itself after capture; wait up to 45s.
-  for _ in $(seq 1 45); do
-  pgrep -f "YardCast" >/dev/null || break
-    sleep 1
+  # -n launches a GUI session on macOS runners; ImageRenderer writes PNGs headlessly.
+  /usr/bin/open -n -a "$APP" --args -YardCastScreenshotMode
+  for _ in $(seq 1 60); do
+    if find "$YARDCAST_SCREENSHOT_DIR" -name '*.png' 2>/dev/null | grep -q .; then
+      break
+    fi
+    pgrep -x YardCast >/dev/null || sleep 1
   done
   pkill -x YardCast 2>/dev/null || true
 }
