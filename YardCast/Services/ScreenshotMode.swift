@@ -4,7 +4,10 @@ import SwiftUI
 enum ScreenshotMode {
     static var isEnabled: Bool {
         ProcessInfo.processInfo.arguments.contains("-YardCastScreenshotMode")
-            || ProcessInfo.processInfo.environment["YARDCAST_DEMO_DATA"] == "1"
+    }
+
+    static var usesDemoData: Bool {
+        isEnabled || ProcessInfo.processInfo.environment["YARDCAST_DEMO_DATA"] == "1"
     }
 
     static var outputDirectory: URL {

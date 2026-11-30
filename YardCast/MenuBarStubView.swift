@@ -17,7 +17,7 @@ struct MenuBarLiveView: View {
             }
         }
         .onAppear {
-            controller.startIfNeeded(demoMode: ScreenshotMode.isEnabled)
+            controller.startIfNeeded(demoMode: ScreenshotMode.usesDemoData)
         }
     }
 }

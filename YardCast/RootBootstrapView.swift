@@ -11,7 +11,7 @@ struct RootBootstrapView<Content: View>: View {
             .environment(controller.model)
             .environment(controller)
             .onAppear {
-                let demo = ScreenshotMode.isEnabled
+                let demo = ScreenshotMode.usesDemoData
                 controller.startIfNeeded(demoMode: demo)
                 if demo {
                     NSApp.setActivationPolicy(.regular)
