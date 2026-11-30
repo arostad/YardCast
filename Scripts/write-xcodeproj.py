@@ -54,22 +54,13 @@ def fid(path: str) -> str:
 app_files = {p: fid(p) for p in APP_SWIFT}
 widget_files = {p: fid(p) for p in WIDGET_SWIFT}
 
-common_swift = """
-				CLANG_ENABLE_OBJC_ARC = YES;
-				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
-				COPY_PHASE_STRIP = NO;
-				DEBUG_INFORMATION_FORMAT = dwarf;
-				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				GCC_NO_COMMON_BLOCKS = YES;
-				GCC_TREAT_WARNINGS_AS_ERRORS = YES;
-				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
-				MACOSX_DEPLOYMENT_TARGET = 26.0;
-				ONLY_ACTIVE_ARCH = YES;
-				SDKROOT = macosx;
-				SWIFT_STRICT_CONCURRENCY = complete;
-				SWIFT_TREAT_WARNINGS_AS_ERRORS = YES;
-				SWIFT_VERSION = 6.0;
-"""
+shared_build = (
+    "CLANG_ENABLE_OBJC_ARC = YES; CLANG_WARN_DOCUMENTATION_COMMENTS = YES; COPY_PHASE_STRIP = NO; "
+    "DEBUG_INFORMATION_FORMAT = dwarf; ENABLE_STRICT_OBJC_MSGSEND = YES; GCC_NO_COMMON_BLOCKS = YES; "
+    "GCC_TREAT_WARNINGS_AS_ERRORS = YES; GCC_WARN_64_TO_32_BIT_CONVERSION = YES; "
+    "MACOSX_DEPLOYMENT_TARGET = 26.0; ONLY_ACTIVE_ARCH = YES; SDKROOT = macosx; "
+    "SWIFT_STRICT_CONCURRENCY = complete; SWIFT_TREAT_WARNINGS_AS_ERRORS = YES; SWIFT_VERSION = 6.0;"
+)
 
 proj = f'''// !$*UTF8*$!
 {{
@@ -130,8 +121,8 @@ proj += f"\t\t{IDS['widgetSources']} /* Sources */ = {{isa = PBXSourcesBuildPhas
 proj += "/* End PBXSourcesBuildPhase section */\n\n/* Begin PBXTargetDependency section */\n"
 proj += f"\t\tYCWIDGETDEP /* PBXTargetDependency */ = {{isa = PBXTargetDependency; target = {IDS['widgetTarget']} /* YardCastWidget */; targetProxy = {IDS['embedPhases']}P /* PBXContainerItemProxy */; }};\n"
 proj += "/* End PBXTargetDependency section */\n\n/* Begin XCBuildConfiguration section */\n"
-proj += f"\t\t{IDS['projectDebug']} /* Debug */ = {{isa = XCBuildConfiguration; buildSettings = {{ALWAYS_SEARCH_USER_PATHS = NO; ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES; CLANG_ANALYZER_NONNULL = YES; CLANG_CXX_LANGUAGE_STANDARD = \"gnu++20\"; CLANG_ENABLE_MODULES = YES;{common_swift} MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE; SWIFT_ACTIVE_COMPILATION_CONDITIONS = \"DEBUG $(inherited)\"; }}; name = Debug; }};\n"
-proj += f"\t\t{IDS['projectRelease']} /* Release */ = {{isa = XCBuildConfiguration; buildSettings = {{ALWAYS_SEARCH_USER_PATHS = NO; ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES; CLANG_ANALYZER_NONNULL = YES; CLANG_CXX_LANGUAGE_STANDARD = \"gnu++20\"; CLANG_ENABLE_MODULES = YES;{common_swift} MTL_ENABLE_DEBUG_INFO = NO; SWIFT_COMPILATION_MODE = wholemodule; }}; name = Release; }};\n"
+proj += f"\t\t{IDS['projectDebug']} /* Debug */ = {{isa = XCBuildConfiguration; buildSettings = {{ALWAYS_SEARCH_USER_PATHS = NO; ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES; CLANG_ANALYZER_NONNULL = YES; CLANG_CXX_LANGUAGE_STANDARD = \"gnu++20\"; CLANG_ENABLE_MODULES = YES; {shared_build} MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE; SWIFT_ACTIVE_COMPILATION_CONDITIONS = \"DEBUG $(inherited)\"; }}; name = Debug; }};\n"
+proj += f"\t\t{IDS['projectRelease']} /* Release */ = {{isa = XCBuildConfiguration; buildSettings = {{ALWAYS_SEARCH_USER_PATHS = NO; ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES; CLANG_ANALYZER_NONNULL = YES; CLANG_CXX_LANGUAGE_STANDARD = \"gnu++20\"; CLANG_ENABLE_MODULES = YES; {shared_build} MTL_ENABLE_DEBUG_INFO = NO; SWIFT_COMPILATION_MODE = wholemodule; }}; name = Release; }};\n"
 proj += f"\t\t{IDS['appDebug']} /* Debug */ = {{isa = XCBuildConfiguration; buildSettings = {{ARCHS = arm64; CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 0.1.10; DEVELOPMENT_TEAM = \"\"; ENABLE_HARDENED_RUNTIME = YES; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = YardCast/Info.plist; INFOPLIST_KEY_CFBundleDisplayName = YardCast; LD_RUNPATH_SEARCH_PATHS = (\"$(inherited)\", \"@executable_path/../Frameworks\", ); MARKETING_VERSION = 0.1.10; PRODUCT_BUNDLE_IDENTIFIER = co.dataspike.yardcast; PRODUCT_NAME = \"$(TARGET_NAME)\"; SWIFT_EMIT_LOC_STRINGS = YES; }}; name = Debug; }};\n"
 proj += f"\t\t{IDS['appRelease']} /* Release */ = {{isa = XCBuildConfiguration; buildSettings = {{ARCHS = arm64; CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 0.1.10; DEVELOPMENT_TEAM = \"\"; ENABLE_HARDENED_RUNTIME = YES; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = YardCast/Info.plist; INFOPLIST_KEY_CFBundleDisplayName = YardCast; LD_RUNPATH_SEARCH_PATHS = (\"$(inherited)\", \"@executable_path/../Frameworks\", ); MARKETING_VERSION = 0.1.10; PRODUCT_BUNDLE_IDENTIFIER = co.dataspike.yardcast; PRODUCT_NAME = \"$(TARGET_NAME)\"; SWIFT_EMIT_LOC_STRINGS = YES; }}; name = Release; }};\n"
 proj += f"\t\t{IDS['widgetDebug']} /* Debug */ = {{isa = XCBuildConfiguration; buildSettings = {{ARCHS = arm64; CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 0.1.10; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = YardCastWidget/Info.plist; LD_RUNPATH_SEARCH_PATHS = (\"$(inherited)\", \"@executable_path/../Frameworks\", \"@executable_path/../../../../Frameworks\", ); MARKETING_VERSION = 0.1.10; PRODUCT_BUNDLE_IDENTIFIER = co.dataspike.yardcast.widget; PRODUCT_NAME = \"$(TARGET_NAME)\"; SKIP_INSTALL = YES; SWIFT_EMIT_LOC_STRINGS = YES; }}; name = Debug; }};\n"
