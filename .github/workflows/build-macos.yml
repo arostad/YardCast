@@ -29,7 +29,9 @@ jobs:
           xcrun --sdk macosx --show-sdk-version
 
       - name: Generate app icons
-        run: ./Scripts/generate-app-icons.sh
+        run: |
+          python3 -m pip install --quiet pillow
+          ./Scripts/generate-app-icons.sh
 
       - name: Run YardCastCore unit tests
         run: |
