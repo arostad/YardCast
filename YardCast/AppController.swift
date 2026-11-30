@@ -23,6 +23,10 @@ final class AppController {
             model.locations = DemoLiveDataSource.sampleLocations
             model.selectedLocationID = model.locations.first?.id
             model.liveConditions = DemoLiveDataSource.conditions()
+            model.discoveredHubs = DemoLiveDataSource.sampleHubs
+            model.cloudStations = DemoLiveDataSource.sampleStations
+            model.tokenConfigured = true
+            model.applyUnitSystem(.imperial)
         }
     }
 }

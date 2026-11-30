@@ -55,7 +55,7 @@ struct SettingsView: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     ForEach(model.cloudStations) { station in
-                        Text("\(station.name) (ID \(station.stationID))")
+                        Text(verbatim: "\(station.name) (ID \(station.stationID))")
                             .font(.caption)
                     }
                 }

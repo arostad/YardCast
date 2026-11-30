@@ -36,5 +36,9 @@ capture_appearance dark
 
 find "$OUT" -name '*.png' -print
 count=$(find "$OUT" -name '*.png' | wc -l | tr -d ' ')
-test "$count" -ge 3 || { echo "expected PNG screenshots in ${OUT}, found ${count}" >&2; exit 1; }
+test "$count" -ge 10 || { echo "expected 10 PNG screenshots in ${OUT}, found ${count}" >&2; exit 1; }
+
+chmod +x Scripts/validate-ui-screenshots.swift
+swift Scripts/validate-ui-screenshots.swift "$OUT"
+
 echo "screenshots in ${OUT} (retention is set in CI upload step)"

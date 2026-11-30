@@ -51,6 +51,12 @@ jobs:
           set -euo pipefail
           ./Scripts/capture-ui-screenshots.sh ui-screenshots
 
+      - name: Validate UI screenshots
+        run: |
+          set -euo pipefail
+          chmod +x Scripts/validate-ui-screenshots.swift
+          swift Scripts/validate-ui-screenshots.swift ui-screenshots
+
       - name: Zip app bundle
         run: |
           set -euo pipefail

@@ -16,6 +16,7 @@ struct MenuBarLiveView: View {
                 openWindow(id: "settings")
             }
         }
+        .background(.windowBackground)
         .onAppear {
             controller.startIfNeeded(demoMode: ScreenshotMode.usesDemoData)
         }
