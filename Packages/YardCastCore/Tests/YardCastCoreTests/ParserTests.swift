@@ -34,7 +34,7 @@ struct ParserTests {
         let obs = try TempestAPIParser.parseObsST(data: data)
         #expect(obs.timeEpoch == 1_603_481_377)
         #expect(obs.windGustMPS == 0.54)
-        #expect(obs.localDailyRainAccumulationMM == 0.07615, accuracy: 0.0001)
+        #expect(abs(obs.localDailyRainAccumulationMM - 0.07615) < 0.0001)
         #expect(obs.rainAccumulatedFinalMM == nil)
         #expect(obs.precipitationAnalysisType == 0)
     }
