@@ -1,21 +1,23 @@
 import SwiftUI
 
-struct MenuBarStubView: View {
+struct MenuBarLiveView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(AppController.self) private var controller
+    @Environment(\.openWindow) private var openWindow
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("YardCast")
-                .font(.headline)
-            Text("Menu bar readout stub")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+        VStack(alignment: .leading, spacing: 0) {
+            LiveConditionsView(formatted: model.formattedLive(), compact: true)
             Divider()
             Button("Open dashboard") {
-                NSApp.activate(ignoringOtherApps: true)
+                openWindow(id: "dashboard")
             }
-            Button("Quit YardCast") {
-                NSApplication.shared.terminate(nil)
+            Button("Settings…") {
+                openWindow(id: "settings")
             }
         }
-        .padding(12)
+        .onAppear {
+            controller.startIfNeeded(demoMode: ScreenshotMode.isEnabled)
+        }
     }
 }

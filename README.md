@@ -24,3 +24,9 @@ swift test --package-path Packages/YardCastCore
 ```
 
 Or open `YardCast.xcodeproj` and use the **YardCast** scheme (⌘B / ⌘U).
+
+Phase 1 (**v0.2.10**) adds LAN UDP discovery, Tempest cloud (Keychain token, REST + WebSocket), automatic local/cloud failover, Settings for station and units, and live current conditions in the dashboard and menu bar. Regenerate the Xcode project after pulling Swift file changes:
+
+```bash
+python3 Scripts/write-xcodeproj.py
+```

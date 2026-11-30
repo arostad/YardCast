@@ -34,13 +34,16 @@ IDS = {
     "widgetRelease": "YC0000000000000000000065",
 }
 
-APP_SWIFT = [
-    "YardCast/BuildInfo.swift",
-    "YardCast/YardCastApp.swift",
-    "YardCast/DashboardView.swift",
-    "YardCast/MenuBarStubView.swift",
-    "YardCast/AboutView.swift",
-]
+VERSION = "0.2.10"
+
+
+def discover_app_swift() -> list[str]:
+    yardcast = ROOT / "YardCast"
+    paths = sorted(yardcast.rglob("*.swift"))
+    return [str(p.relative_to(ROOT)).replace("\\", "/") for p in paths]
+
+
+APP_SWIFT = discover_app_swift()
 WIDGET_SWIFT = [
     "YardCastWidget/YardCastWidget.swift",
     "YardCastWidget/YardCastWidgetBundle.swift",
@@ -97,12 +100,15 @@ proj += f"\t\t{IDS['appProduct']} /* YardCast.app */ = {{isa = PBXFileReference;
 proj += f"\t\t{IDS['widgetProduct']} /* YardCastWidget.appex */ = {{isa = PBXFileReference; explicitFileType = \"wrapper.app-extension\"; includeInIndex = 0; path = YardCastWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; }};\n"
 for path, i in app_files.items():
     name = Path(path).name
-    proj += f"\t\t{i}R /* {name} */ = {{isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = {name}; sourceTree = \"<group>\"; }};\n"
+    rel = Path(path).relative_to("YardCast").as_posix()
+    path_attr = rel if rel != name else name
+    proj += f"\t\t{i}R /* {name} */ = {{isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = {path_attr}; sourceTree = \"<group>\"; }};\n"
 for path, i in widget_files.items():
     name = Path(path).name
     proj += f"\t\t{i}R /* {name} */ = {{isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = {name}; sourceTree = \"<group>\"; }};\n"
 proj += "\t\tYCASSETS /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = \"<group>\"; };\n"
 proj += "\t\tYCAPPPLIST /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = \"<group>\"; };\n"
+proj += "\t\tYCENTITLEMENTS /* YardCast.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = YardCast.entitlements; sourceTree = \"<group>\"; };\n"
 proj += "\t\tYCWIDGETPLIST /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = \"<group>\"; };\n"
 proj += "/* End PBXFileReference section */\n\n/* Begin PBXFrameworksBuildPhase section */\n"
 proj += f"\t\t{IDS['frameworksApp']} /* Frameworks */ = {{isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = ({IDS['coreDepApp']} /* YardCastCore in Frameworks */, ); runOnlyForDeploymentPostprocessing = 0; }};\n"
@@ -110,7 +116,7 @@ proj += f"\t\t{IDS['frameworksWidget']} /* Frameworks */ = {{isa = PBXFrameworks
 proj += "/* End PBXFrameworksBuildPhase section */\n\n/* Begin PBXGroup section */\n"
 proj += f"\t\t{IDS['mainGroup']} = {{isa = PBXGroup; children = (YARDG, YCWIDGETG, YCPACKAGES, {IDS['products']} /* Products */, ); sourceTree = \"<group>\"; }};\n"
 proj += f"\t\t{IDS['products']} /* Products */ = {{isa = PBXGroup; children = ({IDS['appProduct']} /* YardCast.app */, {IDS['widgetProduct']} /* YardCastWidget.appex */, ); name = Products; sourceTree = \"<group>\"; }};\n"
-proj += f"\t\tYARDG /* YardCast */ = {{isa = PBXGroup; children = ({''.join(f'{i}R /* {Path(p).name} */,' for p, i in app_files.items())} YCASSETS /* Assets.xcassets */, YCAPPPLIST /* Info.plist */, ); path = YardCast; sourceTree = \"<group>\"; }};\n"
+proj += f"\t\tYARDG /* YardCast */ = {{isa = PBXGroup; children = ({''.join(f'{i}R /* {Path(p).name} */,' for p, i in app_files.items())} YCASSETS /* Assets.xcassets */, YCAPPPLIST /* Info.plist */, YCENTITLEMENTS /* YardCast.entitlements */, ); path = YardCast; sourceTree = \"<group>\"; }};\n"
 proj += f"\t\tYCWIDGETG /* YardCastWidget */ = {{isa = PBXGroup; children = ({''.join(f'{i}R /* {Path(p).name} */,' for p, i in widget_files.items())} YCWIDGETPLIST /* Info.plist */, ); path = YardCastWidget; sourceTree = \"<group>\"; }};\n"
 proj += "\t\tYCPACKAGES /* Packages */ = {isa = PBXGroup; children = (YCCOREPKG /* YardCastCore */, ); name = Packages; sourceTree = \"<group>\"; };\n"
 proj += "\t\tYCCOREPKG /* YardCastCore */ = {isa = PBXGroup; children = (); name = YardCastCore; path = Packages/YardCastCore; sourceTree = \"<group>\"; };\n"
@@ -129,10 +135,13 @@ proj += f"\t\tYCWIDGETDEP /* PBXTargetDependency */ = {{isa = PBXTargetDependenc
 proj += "/* End PBXTargetDependency section */\n\n/* Begin XCBuildConfiguration section */\n"
 proj += f"\t\t{IDS['projectDebug']} /* Debug */ = {{isa = XCBuildConfiguration; buildSettings = {{ALWAYS_SEARCH_USER_PATHS = NO; ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES; CLANG_ANALYZER_NONNULL = YES; CLANG_CXX_LANGUAGE_STANDARD = \"gnu++20\"; CLANG_ENABLE_MODULES = YES; {shared_build} MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE; SWIFT_ACTIVE_COMPILATION_CONDITIONS = \"DEBUG $(inherited)\"; }}; name = Debug; }};\n"
 proj += f"\t\t{IDS['projectRelease']} /* Release */ = {{isa = XCBuildConfiguration; buildSettings = {{ALWAYS_SEARCH_USER_PATHS = NO; ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES; CLANG_ANALYZER_NONNULL = YES; CLANG_CXX_LANGUAGE_STANDARD = \"gnu++20\"; CLANG_ENABLE_MODULES = YES; {shared_build} MTL_ENABLE_DEBUG_INFO = NO; SWIFT_COMPILATION_MODE = wholemodule; }}; name = Release; }};\n"
-proj += f"\t\t{IDS['appDebug']} /* Debug */ = {{isa = XCBuildConfiguration; buildSettings = {{ARCHS = arm64; CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 0.1.10; DEVELOPMENT_TEAM = \"\"; ENABLE_HARDENED_RUNTIME = YES; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = YardCast/Info.plist; INFOPLIST_KEY_CFBundleDisplayName = YardCast; LD_RUNPATH_SEARCH_PATHS = (\"$(inherited)\", \"@executable_path/../Frameworks\", ); MARKETING_VERSION = 0.1.10; PRODUCT_BUNDLE_IDENTIFIER = co.dataspike.yardcast; PRODUCT_NAME = \"$(TARGET_NAME)\"; {target_strict_swift} SWIFT_EMIT_LOC_STRINGS = YES; }}; name = Debug; }};\n"
-proj += f"\t\t{IDS['appRelease']} /* Release */ = {{isa = XCBuildConfiguration; buildSettings = {{ARCHS = arm64; CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 0.1.10; DEVELOPMENT_TEAM = \"\"; ENABLE_HARDENED_RUNTIME = YES; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = YardCast/Info.plist; INFOPLIST_KEY_CFBundleDisplayName = YardCast; LD_RUNPATH_SEARCH_PATHS = (\"$(inherited)\", \"@executable_path/../Frameworks\", ); MARKETING_VERSION = 0.1.10; PRODUCT_BUNDLE_IDENTIFIER = co.dataspike.yardcast; PRODUCT_NAME = \"$(TARGET_NAME)\"; {target_strict_swift} SWIFT_EMIT_LOC_STRINGS = YES; }}; name = Release; }};\n"
-proj += f"\t\t{IDS['widgetDebug']} /* Debug */ = {{isa = XCBuildConfiguration; buildSettings = {{ARCHS = arm64; CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 0.1.10; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = YardCastWidget/Info.plist; LD_RUNPATH_SEARCH_PATHS = (\"$(inherited)\", \"@executable_path/../Frameworks\", \"@executable_path/../../../../Frameworks\", ); MARKETING_VERSION = 0.1.10; PRODUCT_BUNDLE_IDENTIFIER = co.dataspike.yardcast.widget; PRODUCT_NAME = \"$(TARGET_NAME)\"; {target_strict_swift} SKIP_INSTALL = YES; SWIFT_EMIT_LOC_STRINGS = YES; }}; name = Debug; }};\n"
-proj += f"\t\t{IDS['widgetRelease']} /* Release */ = {{isa = XCBuildConfiguration; buildSettings = {{ARCHS = arm64; CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 0.1.10; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = YardCastWidget/Info.plist; LD_RUNPATH_SEARCH_PATHS = (\"$(inherited)\", \"@executable_path/../Frameworks\", \"@executable_path/../../../../Frameworks\", ); MARKETING_VERSION = 0.1.10; PRODUCT_BUNDLE_IDENTIFIER = co.dataspike.yardcast.widget; PRODUCT_NAME = \"$(TARGET_NAME)\"; {target_strict_swift} SKIP_INSTALL = YES; SWIFT_EMIT_LOC_STRINGS = YES; }}; name = Release; }};\n"
+app_sign = (
+    f"CODE_SIGN_ENTITLEMENTS = YardCast/YardCast.entitlements; ENABLE_APP_SANDBOX = YES;"
+)
+proj += f"\t\t{IDS['appDebug']} /* Debug */ = {{isa = XCBuildConfiguration; buildSettings = {{ARCHS = arm64; CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = {VERSION}; DEVELOPMENT_TEAM = \"\"; ENABLE_HARDENED_RUNTIME = YES; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = YardCast/Info.plist; INFOPLIST_KEY_CFBundleDisplayName = YardCast; LD_RUNPATH_SEARCH_PATHS = (\"$(inherited)\", \"@executable_path/../Frameworks\", ); MARKETING_VERSION = {VERSION}; PRODUCT_BUNDLE_IDENTIFIER = co.dataspike.yardcast; PRODUCT_NAME = \"$(TARGET_NAME)\"; {app_sign} {target_strict_swift} SWIFT_EMIT_LOC_STRINGS = YES; }}; name = Debug; }};\n"
+proj += f"\t\t{IDS['appRelease']} /* Release */ = {{isa = XCBuildConfiguration; buildSettings = {{ARCHS = arm64; CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = {VERSION}; DEVELOPMENT_TEAM = \"\"; ENABLE_HARDENED_RUNTIME = YES; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = YardCast/Info.plist; INFOPLIST_KEY_CFBundleDisplayName = YardCast; LD_RUNPATH_SEARCH_PATHS = (\"$(inherited)\", \"@executable_path/../Frameworks\", ); MARKETING_VERSION = {VERSION}; PRODUCT_BUNDLE_IDENTIFIER = co.dataspike.yardcast; PRODUCT_NAME = \"$(TARGET_NAME)\"; {app_sign} {target_strict_swift} SWIFT_EMIT_LOC_STRINGS = YES; }}; name = Release; }};\n"
+proj += f"\t\t{IDS['widgetDebug']} /* Debug */ = {{isa = XCBuildConfiguration; buildSettings = {{ARCHS = arm64; CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = {VERSION}; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = YardCastWidget/Info.plist; LD_RUNPATH_SEARCH_PATHS = (\"$(inherited)\", \"@executable_path/../Frameworks\", \"@executable_path/../../../../Frameworks\", ); MARKETING_VERSION = {VERSION}; PRODUCT_BUNDLE_IDENTIFIER = co.dataspike.yardcast.widget; PRODUCT_NAME = \"$(TARGET_NAME)\"; {target_strict_swift} SKIP_INSTALL = YES; SWIFT_EMIT_LOC_STRINGS = YES; }}; name = Debug; }};\n"
+proj += f"\t\t{IDS['widgetRelease']} /* Release */ = {{isa = XCBuildConfiguration; buildSettings = {{ARCHS = arm64; CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = {VERSION}; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = YardCastWidget/Info.plist; LD_RUNPATH_SEARCH_PATHS = (\"$(inherited)\", \"@executable_path/../Frameworks\", \"@executable_path/../../../../Frameworks\", ); MARKETING_VERSION = {VERSION}; PRODUCT_BUNDLE_IDENTIFIER = co.dataspike.yardcast.widget; PRODUCT_NAME = \"$(TARGET_NAME)\"; {target_strict_swift} SKIP_INSTALL = YES; SWIFT_EMIT_LOC_STRINGS = YES; }}; name = Release; }};\n"
 proj += "/* End XCBuildConfiguration section */\n\n/* Begin XCConfigurationList section */\n"
 proj += f"\t\t{IDS['projectConfigList']} /* Build configuration list for PBXProject \"YardCast\" */ = {{isa = XCConfigurationList; buildConfigurations = ({IDS['projectDebug']} /* Debug */, {IDS['projectRelease']} /* Release */, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; }};\n"
 proj += f"\t\t{IDS['appConfigList']} /* Build configuration list for PBXNativeTarget \"YardCast\" */ = {{isa = XCConfigurationList; buildConfigurations = ({IDS['appDebug']} /* Debug */, {IDS['appRelease']} /* Release */, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; }};\n"

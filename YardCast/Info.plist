@@ -24,5 +24,11 @@
 	<string>Copyright © 2026 Andy Rostad. MIT License.</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>YardCast listens on your local network for Tempest UDP broadcasts so it can show live conditions when your hub is nearby.</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_tempest._udp</string>
+	</array>
 </dict>
 </plist>
