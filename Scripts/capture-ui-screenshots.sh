@@ -19,7 +19,7 @@ capture_appearance() {
   export YARDCAST_SCREENSHOT_DIR="${OUT}/${mode}"
   mkdir -p "$YARDCAST_SCREENSHOT_DIR"
   # -n launches a GUI session on macOS runners; ImageRenderer writes PNGs headlessly.
-  /usr/bin/open -n -a "$APP" --args -YardCastScreenshotMode
+  /usr/bin/open -n -g "$APP" --args -YardCastScreenshotMode
   for _ in $(seq 1 60); do
     if find "$YARDCAST_SCREENSHOT_DIR" -name '*.png' 2>/dev/null | grep -q .; then
       break
