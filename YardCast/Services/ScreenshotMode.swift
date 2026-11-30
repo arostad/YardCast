@@ -195,6 +195,10 @@ enum ScreenshotMode {
     }
 
     private static func nsAppearance(for mode: String) -> NSAppearance {
-        NSAppearance(named: mode == "dark" ? .darkAqua : .aqua) ?? NSAppearance.current
+        let name: NSAppearance.Name = mode == "dark" ? .darkAqua : .aqua
+        guard let appearance = NSAppearance(named: name) else {
+            preconditionFailure("missing \(name.rawValue) appearance")
+        }
+        return appearance
     }
 }
