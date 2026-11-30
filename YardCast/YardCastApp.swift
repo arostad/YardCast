@@ -4,6 +4,14 @@ import SwiftUI
 struct YardCastApp: App {
     @State private var controller = AppController()
 
+    init() {
+        if ScreenshotMode.isEnabled {
+            DispatchQueue.main.async {
+                ScreenshotMode.runImmediateCaptureIfNeeded()
+            }
+        }
+    }
+
     var body: some Scene {
         WindowGroup("YardCast", id: "dashboard") {
             RootBootstrapView(controller: controller) {

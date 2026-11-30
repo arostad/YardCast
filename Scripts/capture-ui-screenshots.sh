@@ -3,8 +3,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-APP="build/YardCast.app"
-OUT="${1:-ui-screenshots}"
+APP="$(pwd)/build/YardCast.app"
+OUT="$(pwd)/${1:-ui-screenshots}"
 mkdir -p "$OUT"
 
 capture_appearance() {
@@ -16,15 +16,15 @@ capture_appearance() {
   fi
   sleep 1
   export YARDCAST_DEMO_DATA=1
-  export YARDCAST_SCREENSHOT_DIR="${OUT}/${mode}"
-  mkdir -p "$YARDCAST_SCREENSHOT_DIR"
+  export YARDCAST_SCREENSHOT_DIR="$OUT"
+  export YARDCAST_SCREENSHOT_APPEARANCE="$mode"
   # -n launches a GUI session on macOS runners; ImageRenderer writes PNGs headlessly.
   /usr/bin/open -n -g "$APP" --args -YardCastScreenshotMode
-  for _ in $(seq 1 60); do
-    if find "$YARDCAST_SCREENSHOT_DIR" -name '*.png' 2>/dev/null | grep -q .; then
+  for _ in $(seq 1 90); do
+    if find "$OUT" -name "*-${mode}@2x.png" 2>/dev/null | grep -q .; then
       break
     fi
-    pgrep -x YardCast >/dev/null || sleep 1
+    sleep 1
   done
   pkill -x YardCast 2>/dev/null || true
 }
@@ -34,4 +34,7 @@ test -d "$APP" || { echo "missing $APP — run ./build.sh first" >&2; exit 1; }
 capture_appearance light
 capture_appearance dark
 
+find "$OUT" -name '*.png' -print
+count=$(find "$OUT" -name '*.png' | wc -l | tr -d ' ')
+test "$count" -ge 3 || { echo "expected PNG screenshots in ${OUT}, found ${count}" >&2; exit 1; }
 echo "screenshots in ${OUT} (retention is set in CI upload step)"

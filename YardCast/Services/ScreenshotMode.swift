@@ -17,11 +17,27 @@ enum ScreenshotMode {
 
     @MainActor
     static func captureDelayedWindows() {
-        Task {
-            try? await Task.sleep(nanoseconds: 1_000_000_000)
-            renderHeadlessScreenshots()
-            captureWindowsIfPresent()
+        applyAppearanceFromEnvironment()
+        renderHeadlessScreenshots()
+        captureWindowsIfPresent()
+    }
+
+    @MainActor
+    static func runImmediateCaptureIfNeeded() {
+        guard isEnabled else { return }
+        NSApp.setActivationPolicy(.accessory)
+        applyAppearanceFromEnvironment()
+        renderHeadlessScreenshots()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
+            NSApp.terminate(nil)
         }
+    }
+
+    @MainActor
+    private static func applyAppearanceFromEnvironment() {
+        guard let mode = ProcessInfo.processInfo.environment["YARDCAST_SCREENSHOT_APPEARANCE"] else { return }
+        let appearance: NSAppearance.Name = mode == "dark" ? .darkAqua : .aqua
+        NSApp.appearance = NSAppearance(named: appearance)
     }
 
     @MainActor
