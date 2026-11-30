@@ -3,18 +3,17 @@
 from __future__ import annotations
 
 import json
-import math
+import sys
 from pathlib import Path
 
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 LIGHT = ROOT / "yardcast-icons/v2/06-closeup.png"
-DARK = ROOT / "yardcast-icons/v3/06-night.png"
-if not DARK.exists():
-    DARK = ROOT / "yardcast-icons/v3/06-night.jpg"
+DARK = ROOT / "yardcast-icons/v3/06-night.jpg"
 ICONSET = ROOT / "YardCast/Assets.xcassets/AppIcon.appiconset"
 DOCS_ICON = ROOT / "docs/icon.png"
+MASKED_DARK_PNG = ROOT / "yardcast-icons/v3/06-night.png"
 
 SIZES = [
     (16, "icon_16x16.png", "icon_16x16@2x.png"),
@@ -25,11 +24,36 @@ SIZES = [
 ]
 
 
+def require_master(path: Path, label: str) -> None:
+    if not path.is_file():
+        print(f"error: missing {label} master at {path}", file=sys.stderr)
+        sys.exit(1)
+
+
 def load_rgba(path: Path) -> Image.Image:
     image = Image.open(path).convert("RGBA")
     if image.size != (1024, 1024):
         image = image.resize((1024, 1024), Image.Resampling.LANCZOS)
     return image
+
+
+def apply_squircle_alpha(image: Image.Image, alpha_from: Image.Image) -> Image.Image:
+    """Match corner transparency to the light master squircle mask."""
+    image = image.convert("RGBA")
+    mask = alpha_from.convert("RGBA")
+    if mask.size != image.size:
+        mask = mask.resize(image.size, Image.Resampling.LANCZOS)
+    rgb = image.split()[:3]
+    alpha = mask.getchannel("A")
+    return Image.merge("RGBA", (*rgb, alpha))
+
+
+def prepare_dark_master(light: Image.Image, dark_path: Path) -> Image.Image:
+    dark = load_rgba(dark_path)
+    masked = apply_squircle_alpha(dark, light)
+    MASKED_DARK_PNG.parent.mkdir(parents=True, exist_ok=True)
+    masked.save(MASKED_DARK_PNG)
+    return masked
 
 
 def save_size(image: Image.Image, pixels: int, dest: Path) -> None:
@@ -78,9 +102,21 @@ def build_contents() -> dict:
     return {"images": images, "info": {"author": "xcode", "version": 1}}
 
 
+def write_light_dark_preview(light: Image.Image, dark: Image.Image, dest: Path) -> None:
+    gap = 48
+    canvas = Image.new("RGBA", (1024 * 2 + gap, 1024), (32, 32, 36, 255))
+    canvas.paste(light, (0, 0), light)
+    canvas.paste(dark, (1024 + gap, 0), dark)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    canvas.save(dest)
+
+
 def main() -> None:
+    require_master(LIGHT, "light")
+    require_master(DARK, "dark")
+
     light = load_rgba(LIGHT)
-    dark = load_rgba(DARK)
+    dark = prepare_dark_master(light, DARK)
     ICONSET.mkdir(parents=True, exist_ok=True)
 
     for base, one_x, two_x in SIZES:
@@ -91,10 +127,15 @@ def main() -> None:
 
     (ICONSET / "Contents.json").write_text(json.dumps(build_contents(), indent=2) + "\n")
 
-  # README icon (180px displayed width)
     DOCS_ICON.parent.mkdir(parents=True, exist_ok=True)
     save_size(light, 180, DOCS_ICON)
-    print(f"Generated {ICONSET} and {DOCS_ICON}")
+
+    preview = ROOT / "yardcast-icons/previews/light-dark-1024.png"
+    write_light_dark_preview(light, dark, preview)
+    artifact = Path("/opt/cursor/artifacts/yardcast-icon-light-dark-1024.png")
+    write_light_dark_preview(light, dark, artifact)
+
+    print(f"Generated {ICONSET}, {DOCS_ICON}, {MASKED_DARK_PNG}, {preview}")
 
 
 if __name__ == "__main__":
