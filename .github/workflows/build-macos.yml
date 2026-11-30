@@ -16,7 +16,7 @@ jobs:
   build:
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@11bd8c07484fa8910511d1433195da678825e3f6 # v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Select Xcode (macOS 26 SDK when available)
         run: |
