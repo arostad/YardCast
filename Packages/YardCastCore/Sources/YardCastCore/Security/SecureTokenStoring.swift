@@ -1,4 +1,5 @@
 import Foundation
+import os
 
 /// Token storage abstraction — production uses Keychain; tests inject an in-memory store.
 public protocol SecureTokenStoring: Sendable {
@@ -6,23 +7,21 @@ public protocol SecureTokenStoring: Sendable {
     func saveToken(_ token: String?) throws
 }
 
-public struct InMemorySecureTokenStore: SecureTokenStoring {
-    private let lock = NSLock()
-    private nonisolated(unsafe) var token: String?
+public final class InMemorySecureTokenStore: SecureTokenStoring, @unchecked Sendable {
+    private let lock = OSAllocatedUnfairLock()
+    private var token: String?
 
     public init(token: String? = nil) {
         self.token = token
     }
 
     public func loadToken() throws -> String? {
-        lock.lock()
-        defer { lock.unlock() }
-        return token
+        lock.withLock { token }
     }
 
-    public func saveToken(_ token: String?) throws {
-        lock.lock()
-        defer { lock.unlock() }
-        self.token = token
+    public func saveToken(_ newToken: String?) throws {
+        lock.withLock {
+            token = newToken
+        }
     }
 }

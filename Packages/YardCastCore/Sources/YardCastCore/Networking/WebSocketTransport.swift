@@ -1,8 +1,8 @@
 import Foundation
 
-public enum WebSocketTransportEvent: Sendable, Equatable {
+public enum WebSocketTransportEvent: Sendable {
     case connected
-    case disconnected(Error?)
+    case disconnected
     case message(Data)
 }
 

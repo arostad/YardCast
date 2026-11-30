@@ -21,9 +21,7 @@ final class AppModel {
         return locations.first { $0.id == id }
     }
 
-    init() {
-        selectedLocationID = locations.first?.id
-    }
+    init() {}
 
     func applyUnitSystem(_ system: UnitSystem) {
         unitSystem = system

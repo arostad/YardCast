@@ -1,8 +1,9 @@
 import Foundation
+import os
 
 public final class MockWebSocketTransport: @unchecked Sendable, WebSocketTransporting {
-    private let lock = NSLock()
-    private nonisolated(unsafe) var handler: (@Sendable (WebSocketTransportEvent) -> Void)?
+    private let lock = OSAllocatedUnfairLock()
+    private var handler: (@Sendable (WebSocketTransportEvent) -> Void)?
     public private(set) var sentTexts: [String] = []
     public private(set) var connectCount = 0
     public private(set) var lastURL: URL?
@@ -10,27 +11,27 @@ public final class MockWebSocketTransport: @unchecked Sendable, WebSocketTranspo
     public init() {}
 
     public func connect(url: URL) async throws {
-        lock.lock()
-        connectCount += 1
-        lastURL = url
-        lock.unlock()
+        lock.withLock {
+            connectCount += 1
+            lastURL = url
+        }
         dispatch(.connected)
     }
 
     public func send(text: String) async throws {
-        lock.lock()
-        sentTexts.append(text)
-        lock.unlock()
+        lock.withLock {
+            sentTexts.append(text)
+        }
     }
 
     public func close() async {
-        dispatch(.disconnected(nil))
+        dispatch(.disconnected)
     }
 
     public func setEventHandler(_ handler: @escaping @Sendable (WebSocketTransportEvent) -> Void) {
-        lock.lock()
-        self.handler = handler
-        lock.unlock()
+        lock.withLock {
+            self.handler = handler
+        }
     }
 
     public func simulateMessage(_ data: Data) {
@@ -38,13 +39,11 @@ public final class MockWebSocketTransport: @unchecked Sendable, WebSocketTranspo
     }
 
     public func simulateDisconnect() {
-        dispatch(.disconnected(nil))
+        dispatch(.disconnected)
     }
 
     private func dispatch(_ event: WebSocketTransportEvent) {
-        lock.lock()
-        let handler = self.handler
-        lock.unlock()
+        let handler = lock.withLock { self.handler }
         handler?(event)
     }
 }

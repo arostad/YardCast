@@ -1,9 +1,10 @@
 import Foundation
+import os
 import YardCastCore
 
 final class URLSessionWebSocketTransport: @unchecked Sendable, WebSocketTransporting {
-    private let lock = NSLock()
-    private nonisolated(unsafe) var handler: (@Sendable (WebSocketTransportEvent) -> Void)?
+    private let lock = OSAllocatedUnfairLock()
+    private var handler: (@Sendable (WebSocketTransportEvent) -> Void)?
     private var task: URLSessionWebSocketTask?
     private let session: URLSession
     private var receiveLoopRunning = false
@@ -15,32 +16,39 @@ final class URLSessionWebSocketTransport: @unchecked Sendable, WebSocketTranspor
     func connect(url: URL) async throws {
         await close()
         let task = session.webSocketTask(with: url)
-        self.task = task
+        lock.withLock {
+            self.task = task
+            receiveLoopRunning = true
+        }
         task.resume()
-        receiveLoopRunning = true
         dispatch(.connected)
         Task { await receiveLoop() }
     }
 
     func send(text: String) async throws {
+        let task = lock.withLock { self.task }
         guard let task else { throw WebSocketTransportError.notConnected }
         try await task.send(.string(text))
     }
 
     func close() async {
-        receiveLoopRunning = false
-        task?.cancel(with: .goingAway, reason: nil)
-        task = nil
+        lock.withLock {
+            receiveLoopRunning = false
+            task?.cancel(with: .goingAway, reason: nil)
+            task = nil
+        }
     }
 
     func setEventHandler(_ handler: @escaping @Sendable (WebSocketTransportEvent) -> Void) {
-        lock.lock()
-        self.handler = handler
-        lock.unlock()
+        lock.withLock {
+            self.handler = handler
+        }
     }
 
     private func receiveLoop() async {
-        while receiveLoopRunning, let task {
+        while true {
+            let active = lock.withLock { (receiveLoopRunning, task) }
+            guard active.0, let task = active.1 else { return }
             do {
                 let message = try await task.receive()
                 switch message {
@@ -54,17 +62,15 @@ final class URLSessionWebSocketTransport: @unchecked Sendable, WebSocketTranspor
                     break
                 }
             } catch {
-                receiveLoopRunning = false
-                dispatch(.disconnected(error))
-                break
+                lock.withLock { receiveLoopRunning = false }
+                dispatch(.disconnected)
+                return
             }
         }
     }
 
     private func dispatch(_ event: WebSocketTransportEvent) {
-        lock.lock()
-        let handler = self.handler
-        lock.unlock()
+        let handler = lock.withLock { self.handler }
         handler?(event)
     }
 }
