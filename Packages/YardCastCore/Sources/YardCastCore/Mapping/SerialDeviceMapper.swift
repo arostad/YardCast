@@ -20,10 +20,10 @@ public enum SerialDeviceMapper: Sendable {
         var index: [String: Mapping] = [:]
         for station in response.stations {
             var hubSerial: String?
-            for device in station.devices where device.deviceType.lowercased().contains("hub") {
+            for device in station.devices where isHubDevice(device.deviceType) {
                 hubSerial = device.serialNumber
             }
-            for device in station.devices where !device.deviceType.lowercased().contains("hub") {
+            for device in station.devices where !isHubDevice(device.deviceType) {
                 index[device.serialNumber] = Mapping(
                     deviceSerial: device.serialNumber,
                     deviceID: device.deviceID,
@@ -33,6 +33,11 @@ public enum SerialDeviceMapper: Sendable {
             }
         }
         return index
+    }
+
+    private static func isHubDevice(_ deviceType: String) -> Bool {
+        let t = deviceType.lowercased()
+        return t.contains("hub") || t == "hb"
     }
 
     public static func deviceID(forSerial serial: String, in index: [String: Mapping]) -> Int? {
