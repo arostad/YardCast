@@ -33,7 +33,7 @@ enum ScreenshotMode {
         NSApp.setActivationPolicy(.accessory)
         NSApp.appearance = nsAppearance(for: appearanceToken)
         renderAllScreenshots()
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
             NSApp.terminate(nil)
         }
     }
@@ -163,7 +163,7 @@ enum ScreenshotMode {
         hosting.layoutSubtreeIfNeeded()
         hosting.displayIfNeeded()
 
-        let deadline = Date().addingTimeInterval(0.15)
+        let deadline = Date().addingTimeInterval(0.4)
         while Date() < deadline {
             RunLoop.current.run(mode: .default, before: Date().addingTimeInterval(0.01))
         }
