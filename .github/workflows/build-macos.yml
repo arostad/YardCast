@@ -1,0 +1,56 @@
+name: Build macOS app
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Select Xcode (macOS 26 SDK when available)
+        run: |
+          set -euo pipefail
+          if xcodebuild -version
+          then
+            sudo xcode-select -s /Applications/Xcode.app
+          fi
+          xcodebuild -version
+          xcrun --sdk macosx --show-sdk-version
+
+      - name: Generate app icons
+        run: ./Scripts/generate-app-icons.sh
+
+      - name: Run YardCastCore unit tests
+        run: |
+          set -euo pipefail
+          swift test --package-path Packages/YardCastCore \
+            -Xswiftc -strict-concurrency=complete \
+            -Xswiftc -warnings-as-errors
+
+      - name: Build Apple Silicon app
+        run: ./build.sh
+
+      - name: Zip app bundle
+        run: |
+          set -euo pipefail
+          test -d build/YardCast.app
+          ditto -c -k --sequesterRsrc --keepParent build/YardCast.app YardCast-macOS-arm64.zip
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: YardCast-macOS-arm64
+          path: YardCast-macOS-arm64.zip
+          retention-days: 1
+          if-no-files-found: error
