@@ -1,0 +1,28 @@
+{
+  "stations": [
+    {
+      "station_id": 12345,
+      "name": "Doc Example Station",
+      "latitude": 27.839708,
+      "longitude": -82.752754,
+      "devices": [
+        {
+          "device_id": 111,
+          "device_type": "HB",
+          "serial_number": "HB-DOCEXAMPLE",
+          "firmware_revision": "35"
+        },
+        {
+          "device_id": 222,
+          "device_type": "ST",
+          "serial_number": "ST-DOCEXAMPLE",
+          "firmware_revision": "129"
+        }
+      ]
+    }
+  ],
+  "status": {
+    "status_code": 0,
+    "status_message": "SUCCESS"
+  }
+}

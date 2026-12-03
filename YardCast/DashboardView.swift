@@ -1,36 +1,40 @@
-import Charts
 import SwiftUI
 import YardCastCore
 
 struct DashboardView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.colorScheme) private var colorScheme
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Text("YardCast dashboard")
-                .font(.system(.largeTitle, design: .default))
-            Text("Phase 0 skeleton. Station discovery, live UDP, and API hooks land in a later phase.")
-                .font(.system(.body, design: .default))
-                .foregroundStyle(.secondary)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                HStack {
+                    Text("YardCast")
+                        .font(.custom("Helvetica Neue", size: 28, relativeTo: .largeTitle))
+                        .fontWeight(.semibold)
+                    if model.isDemoMode {
+                        Text("Demo data")
+                            .font(.caption)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 4)
+                            .background(.quaternary, in: Capsule())
+                    }
+                    Spacer()
+                }
 
-            Chart {
-                LineMark(
-                    x: .value("Time", 0),
-                    y: .value("Wind (m/s)", 0.0)
-                )
-                LineMark(
-                    x: .value("Time", 1),
-                    y: .value("Wind (m/s)", UnitConversions.metersPerSecondToMilesPerHour(0.22))
-                )
+                LiveConditionsView(formatted: model.formattedLive())
             }
-            .chartXAxis(.hidden)
-            .chartYAxisLabel("Wind (mph, doc sample)")
-            .frame(height: 140)
-
-            Spacer()
+            .padding(24)
         }
-        .padding(24)
+        .background(backgroundMaterial)
+        .navigationTitle("Dashboard")
     }
-}
 
-#Preview {
-    DashboardView()
+    private var backgroundMaterial: some View {
+        ZStack {
+            Color(nsColor: .windowBackgroundColor).opacity(colorScheme == .dark ? 0.35 : 0.15)
+            Rectangle().fill(.ultraThinMaterial)
+        }
+        .ignoresSafeArea()
+    }
 }
