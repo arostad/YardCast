@@ -134,13 +134,11 @@ func validateAboutBrandIcon(name: String, screenshot: URL, repoRoot: URL) -> Str
     }
     let scale = name.contains("@2x") ? 2 : 1
     let rect = iconCropRect(pixelsWide: rep.pixelsWide, pixelsHigh: rep.pixelsHigh, scale: scale)
-    guard let cropStats = stats(for: screenshot) else { return "\(name): could not stats" }
-    _ = cropStats
     guard let rgb = meanRGB(in: rep, rect: rect) else {
         return "\(name): could not sample icon crop"
     }
     // macOS placeholder app icon is cool blue with a flat grid; YardCast art is warm (sunrise / night).
-    if rgb.b > rgb.r + 20, rgb.b > rgb.g + 5 {
+    if rgb.b > rgb.r + 20 && rgb.b > rgb.g + 5 {
         return String(format: "%@: icon crop looks like placeholder (mean RGB %.0f,%.0f,%.0f)", name, rgb.r, rgb.g, rgb.b)
     }
     if let rmse = rmseReference(in: rep, rect: rect, reference: reference), rmse > 48 {
