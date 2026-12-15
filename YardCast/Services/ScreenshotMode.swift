@@ -82,7 +82,7 @@ enum ScreenshotMode {
             (
                 "about",
                 CGSize(width: 340, height: 300),
-                AnyView(AboutView().frame(width: 340, height: 300))
+                AnyView(AboutView().frame(width: 340, height: 300, alignment: .top))
             ),
         ]
 

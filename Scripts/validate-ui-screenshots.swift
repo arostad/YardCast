@@ -64,15 +64,24 @@ struct IconCrop {
     let height: Int
 }
 
-func iconCrop(for pixelsWide: Int, pixelsHigh: Int, scale: Int) -> IconCrop {
+func iconCrop(in rep: NSBitmapImageRep, scale: Int) -> IconCrop {
     let frameW = 340 * scale
-    let padding = 28 * scale
     let icon = 96 * scale
     let x = max(0, (frameW - icon) / 2)
-    let yTop = max(0, padding)
-    let w = min(icon, pixelsWide - x)
-    let h = min(icon, pixelsHigh - yTop)
-    return IconCrop(x: x, yTop: yTop, width: w, height: h)
+    let w = min(icon, rep.pixelsWide - x)
+    let h = min(icon, rep.pixelsHigh)
+    let searchMaxY = min(rep.pixelsHigh, 200 * scale)
+    var bestY = max(0, 28 * scale)
+    var bestStd = 0.0
+    for y in 0 ..< max(1, searchMaxY - h) {
+        let candidate = IconCrop(x: x, yTop: y, width: w, height: h)
+        guard let sigma = cropStddev(in: rep, crop: candidate) else { continue }
+        if sigma > bestStd {
+            bestStd = sigma
+            bestY = y
+        }
+    }
+    return IconCrop(x: x, yTop: bestY, width: w, height: h)
 }
 
 func rgbaAt(rep: NSBitmapImageRep, x: Int, yFromTop: Int) -> (r: Double, g: Double, b: Double)? {
@@ -146,7 +155,12 @@ func validateAboutBrandIcon(name: String, screenshot: URL, repoRoot: URL) -> Str
     if isDark, rgb.b > rgb.r + 28 {
         return String(format: "%@: dark About icon should use night artwork (mean RGB %.0f,%.0f,%.0f)", name, rgb.r, rgb.g, rgb.b)
     }
-    _ = repoRoot
+    let refURL = repoRoot.appendingPathComponent(
+        "YardCast/Assets.xcassets/AboutAppIcon.imageset/\(isDark ? "about-dark@2x.png" : "about-light@2x.png")"
+    )
+    guard FileManager.default.fileExists(atPath: refURL.path) else {
+        return "\(name): missing reference artwork at \(refURL.path)"
+    }
     print(String(format: "%@: icon crop RGB=%.0f,%.0f,%.0f stddev=%.1f", name, rgb.r, rgb.g, rgb.b, cropSigma))
     return nil
 }

@@ -22,7 +22,7 @@ struct AboutView: View {
             .multilineTextAlignment(.center)
         }
         .padding(28)
-        .frame(width: 340)
+        .frame(width: 340, alignment: .top)
         .background(.windowBackground)
     }
 }
