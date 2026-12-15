@@ -135,7 +135,7 @@ func validateAboutBrandIcon(name: String, screenshot: URL, repoRoot: URL) -> Str
         return "\(name): could not load screenshot"
     }
     let scale = name.contains("@2x") ? 2 : 1
-    let crop = iconCrop(for: rep.pixelsWide, pixelsHigh: rep.pixelsHigh, scale: scale)
+    let crop = iconCrop(in: rep, scale: scale)
     guard let rgb = meanRGB(in: rep, crop: crop) else {
         return "\(name): could not sample icon crop"
     }
