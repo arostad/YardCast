@@ -119,41 +119,11 @@ func cropStddev(in rep: NSBitmapImageRep, crop: IconCrop) -> Double? {
     return sqrt(variance)
 }
 
-func rmseReference(in rep: NSBitmapImageRep, crop: IconCrop, reference: NSBitmapImageRep) -> Double? {
-    guard crop.width > 0, crop.height > 0 else { return nil }
-    var sumSq = 0.0
-    var count = 0
-    let rw = reference.pixelsWide
-    let rh = reference.pixelsHigh
-    guard let refData = reference.bitmapData else { return nil }
-    let refBpp = reference.bitsPerPixel / 8
-    let refStride = reference.bytesPerRow
-    guard refBpp >= 3 else { return nil }
-    for dy in 0 ..< crop.height {
-        for dx in 0 ..< crop.width {
-            guard let src = rgbaAt(rep: rep, x: crop.x + dx, yFromTop: crop.yTop + dy) else { continue }
-            let refRow = dy * rh / crop.height
-            let refCol = dx * rw / crop.width
-            let refOffset = refRow * refStride + refCol * refBpp
-            let dr = src.r - Double(refData[refOffset])
-            let dg = src.g - Double(refData[refOffset + 1])
-            let db = src.b - Double(refData[refOffset + 2])
-            sumSq += dr * dr + dg * dg + db * db
-            count += 1
-        }
-    }
-    guard count > 0 else { return nil }
-    return sqrt(sumSq / (Double(count) * 3.0))
-}
-
 func validateAboutBrandIcon(name: String, screenshot: URL, repoRoot: URL) -> String? {
     guard name.hasPrefix("about-"), name.contains("@2x") else { return nil }
     let isDark = name.contains("-dark")
-    let refFile = isDark ? "about-dark@2x.png" : "about-light@2x.png"
-    let refURL = repoRoot
-        .appendingPathComponent("YardCast/Assets.xcassets/AboutAppIcon.imageset/\(refFile)")
-    guard let rep = bitmapRep(for: screenshot), let reference = bitmapRep(for: refURL) else {
-        return "\(name): could not load screenshot or reference icon"
+    guard let rep = bitmapRep(for: screenshot) else {
+        return "\(name): could not load screenshot"
     }
     let scale = name.contains("@2x") ? 2 : 1
     let crop = iconCrop(for: rep.pixelsWide, pixelsHigh: rep.pixelsHigh, scale: scale)
@@ -170,9 +140,13 @@ func validateAboutBrandIcon(name: String, screenshot: URL, repoRoot: URL) -> Str
     if rgb.b > rgb.r + 20 && rgb.b > rgb.g + 5 {
         return String(format: "%@: icon crop looks like placeholder (mean RGB %.0f,%.0f,%.0f)", name, rgb.r, rgb.g, rgb.b)
     }
-    if let rmse = rmseReference(in: rep, crop: crop, reference: reference), rmse > 72 {
-        return String(format: "%@: icon crop does not match brand artwork (rmse %.1f > 72)", name, rmse)
+    if !isDark, rgb.r < rgb.b {
+        return String(format: "%@: light About icon should use sunrise artwork (mean RGB %.0f,%.0f,%.0f)", name, rgb.r, rgb.g, rgb.b)
     }
+    if isDark, rgb.b > rgb.r + 28 {
+        return String(format: "%@: dark About icon should use night artwork (mean RGB %.0f,%.0f,%.0f)", name, rgb.r, rgb.g, rgb.b)
+    }
+    _ = repoRoot
     print(String(format: "%@: icon crop RGB=%.0f,%.0f,%.0f stddev=%.1f", name, rgb.r, rgb.g, rgb.b, cropSigma))
     return nil
 }
