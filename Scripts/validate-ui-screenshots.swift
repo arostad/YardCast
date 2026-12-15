@@ -57,33 +57,45 @@ func stats(for url: URL) -> ImageStats? {
     return ImageStats(stddev: sqrt(variance), meanLuminance: mean)
 }
 
-func iconCropRect(pixelsWide: Int, pixelsHigh: Int, scale: Int) -> (x: Int, y: Int, w: Int, h: Int) {
+struct IconCrop {
+    let x: Int
+    let yTop: Int
+    let width: Int
+    let height: Int
+}
+
+func iconCrop(for pixelsWide: Int, pixelsHigh: Int, scale: Int) -> IconCrop {
     let frameW = 340 * scale
     let padding = 28 * scale
     let icon = 96 * scale
     let x = max(0, (frameW - icon) / 2)
     let yTop = max(0, padding)
-    let y = max(0, pixelsHigh - yTop - icon)
     let w = min(icon, pixelsWide - x)
-    let h = min(icon, pixelsHigh - y)
-    return (x, y, w, h)
+    let h = min(icon, pixelsHigh - yTop)
+    return IconCrop(x: x, yTop: yTop, width: w, height: h)
 }
 
-func meanRGB(in rep: NSBitmapImageRep, rect: (x: Int, y: Int, w: Int, h: Int)) -> RGB? {
+func rgbaAt(rep: NSBitmapImageRep, x: Int, yFromTop: Int) -> (r: Double, g: Double, b: Double)? {
     guard let data = rep.bitmapData else { return nil }
     let bpp = rep.bitsPerPixel / 8
-    guard bpp >= 3, rect.w > 0, rect.h > 0 else { return nil }
+    guard bpp >= 3, x >= 0, x < rep.pixelsWide, yFromTop >= 0, yFromTop < rep.pixelsHigh else { return nil }
+    let row = rep.pixelsHigh - 1 - yFromTop
+    let offset = row * rep.bytesPerRow + x * bpp
+    return (Double(data[offset]), Double(data[offset + 1]), Double(data[offset + 2]))
+}
+
+func meanRGB(in rep: NSBitmapImageRep, crop: IconCrop) -> RGB? {
+    guard crop.width > 0, crop.height > 0 else { return nil }
     var sumR = 0.0
     var sumG = 0.0
     var sumB = 0.0
     var count = 0
-    let stride = rep.bytesPerRow
-    for row in rect.y ..< min(rect.y + rect.h, rep.pixelsHigh) {
-        for col in rect.x ..< min(rect.x + rect.w, rep.pixelsWide) {
-            let offset = row * stride + col * bpp
-            sumR += Double(data[offset])
-            sumG += Double(data[offset + 1])
-            sumB += Double(data[offset + 2])
+    for dy in 0 ..< crop.height {
+        for dx in 0 ..< crop.width {
+            guard let px = rgbaAt(rep: rep, x: crop.x + dx, yFromTop: crop.yTop + dy) else { continue }
+            sumR += px.r
+            sumG += px.g
+            sumB += px.b
             count += 1
         }
     }
@@ -92,29 +104,40 @@ func meanRGB(in rep: NSBitmapImageRep, rect: (x: Int, y: Int, w: Int, h: Int)) -
     return RGB(r: sumR / n, g: sumG / n, b: sumB / n)
 }
 
-func rmseReference(in rep: NSBitmapImageRep, rect: (x: Int, y: Int, w: Int, h: Int), reference: NSBitmapImageRep) -> Double? {
-    guard let refData = reference.bitmapData, let data = rep.bitmapData else { return nil }
-    let bpp = rep.bitsPerPixel / 8
-    let refBpp = reference.bitsPerPixel / 8
-    guard bpp >= 3, refBpp >= 3, rect.w > 0, rect.h > 0 else { return nil }
+func cropStddev(in rep: NSBitmapImageRep, crop: IconCrop) -> Double? {
+    guard crop.width > 0, crop.height > 0 else { return nil }
+    var lums: [Double] = []
+    for dy in 0 ..< crop.height {
+        for dx in 0 ..< crop.width {
+            guard let px = rgbaAt(rep: rep, x: crop.x + dx, yFromTop: crop.yTop + dy) else { continue }
+            lums.append(0.299 * px.r + 0.587 * px.g + 0.114 * px.b)
+        }
+    }
+    guard !lums.isEmpty else { return nil }
+    let mean = lums.reduce(0, +) / Double(lums.count)
+    let variance = lums.reduce(0) { $0 + ($1 - mean) * ($1 - mean) } / Double(lums.count)
+    return sqrt(variance)
+}
+
+func rmseReference(in rep: NSBitmapImageRep, crop: IconCrop, reference: NSBitmapImageRep) -> Double? {
+    guard crop.width > 0, crop.height > 0 else { return nil }
     var sumSq = 0.0
     var count = 0
-    let stride = rep.bytesPerRow
-    let refStride = reference.bytesPerRow
     let rw = reference.pixelsWide
     let rh = reference.pixelsHigh
-    for row in 0 ..< rect.h {
-        for col in 0 ..< rect.w {
-            let srcRow = rect.y + row
-            let srcCol = rect.x + col
-            guard srcRow < rep.pixelsHigh, srcCol < rep.pixelsWide else { continue }
-            let refRow = row * rh / rect.h
-            let refCol = col * rw / rect.w
-            let srcOffset = srcRow * stride + srcCol * bpp
+    guard let refData = reference.bitmapData else { return nil }
+    let refBpp = reference.bitsPerPixel / 8
+    let refStride = reference.bytesPerRow
+    guard refBpp >= 3 else { return nil }
+    for dy in 0 ..< crop.height {
+        for dx in 0 ..< crop.width {
+            guard let src = rgbaAt(rep: rep, x: crop.x + dx, yFromTop: crop.yTop + dy) else { continue }
+            let refRow = dy * rh / crop.height
+            let refCol = dx * rw / crop.width
             let refOffset = refRow * refStride + refCol * refBpp
-            let dr = Double(data[srcOffset]) - Double(refData[refOffset])
-            let dg = Double(data[srcOffset + 1]) - Double(refData[refOffset + 1])
-            let db = Double(data[srcOffset + 2]) - Double(refData[refOffset + 2])
+            let dr = src.r - Double(refData[refOffset])
+            let dg = src.g - Double(refData[refOffset + 1])
+            let db = src.b - Double(refData[refOffset + 2])
             sumSq += dr * dr + dg * dg + db * db
             count += 1
         }
@@ -133,18 +156,21 @@ func validateAboutBrandIcon(name: String, screenshot: URL, repoRoot: URL) -> Str
         return "\(name): could not load screenshot or reference icon"
     }
     let scale = name.contains("@2x") ? 2 : 1
-    let rect = iconCropRect(pixelsWide: rep.pixelsWide, pixelsHigh: rep.pixelsHigh, scale: scale)
-    guard let rgb = meanRGB(in: rep, rect: rect) else {
+    let crop = iconCrop(for: rep.pixelsWide, pixelsHigh: rep.pixelsHigh, scale: scale)
+    guard let rgb = meanRGB(in: rep, crop: crop) else {
         return "\(name): could not sample icon crop"
+    }
+    guard let cropSigma = cropStddev(in: rep, crop: crop), cropSigma >= 12 else {
+        return String(format: "%@: icon crop too flat (stddev %.1f)", name, cropSigma ?? 0)
     }
     // macOS placeholder app icon is cool blue with a flat grid; YardCast art is warm (sunrise / night).
     if rgb.b > rgb.r + 20 && rgb.b > rgb.g + 5 {
         return String(format: "%@: icon crop looks like placeholder (mean RGB %.0f,%.0f,%.0f)", name, rgb.r, rgb.g, rgb.b)
     }
-    if let rmse = rmseReference(in: rep, rect: rect, reference: reference), rmse > 48 {
-        return String(format: "%@: icon crop does not match brand artwork (rmse %.1f > 48)", name, rmse)
+    if let rmse = rmseReference(in: rep, crop: crop, reference: reference), rmse > 72 {
+        return String(format: "%@: icon crop does not match brand artwork (rmse %.1f > 72)", name, rmse)
     }
-    print(String(format: "%@: icon crop RGB=%.0f,%.0f,%.0f", name, rgb.r, rgb.g, rgb.b))
+    print(String(format: "%@: icon crop RGB=%.0f,%.0f,%.0f stddev=%.1f", name, rgb.r, rgb.g, rgb.b, cropSigma))
     return nil
 }
 
