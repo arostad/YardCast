@@ -14,7 +14,7 @@ struct AboutView: View {
 
             VStack(spacing: 6) {
                 HStack(spacing: 4) {
-                    Text("App carefully directed by")
+                    Text("App created by")
                     Link("Andy Rostad", destination: URL(string: BuildInfo.githubProfileURL)!)
                 }
                 Link("Source", destination: URL(string: BuildInfo.sourceRepositoryURL)!)

@@ -23,7 +23,7 @@ capture_appearance() {
   sleep 2
   for _ in $(seq 1 120); do
     count_mode=$(find "$OUT" -name "*-${mode}@*.png" 2>/dev/null | wc -l | tr -d ' ')
-    if [ "${count_mode}" -ge 6 ]; then
+    if [ "${count_mode}" -ge 8 ]; then
       break
     fi
     sleep 1
@@ -39,7 +39,7 @@ capture_appearance dark
 
 find "$OUT" -name '*.png' -print
 count=$(find "$OUT" -name '*.png' | wc -l | tr -d ' ')
-test "$count" -ge 12 || { echo "expected 12 PNG screenshots in ${OUT}, found ${count}" >&2; exit 1; }
+test "$count" -ge 16 || { echo "expected 16 PNG screenshots in ${OUT}, found ${count}" >&2; exit 1; }
 
 chmod +x Scripts/validate-ui-screenshots.swift
 swift Scripts/validate-ui-screenshots.swift "$OUT"

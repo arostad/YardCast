@@ -4,7 +4,7 @@
 
 A native Mac app for Tempest weather stations, with a dense dashboard, a menu bar readout, and widgets, using local UDP from the hub and/or the Tempest API.
 
-App carefully directed by [Andy Rostad](https://github.com/arostad).  Released under the [MIT License](https://github.com/arostad/YardCast/blob/main/LICENSE).
+App created by [Andy Rostad](https://github.com/arostad).  Released under the [MIT License](https://github.com/arostad/YardCast/blob/main/LICENSE).
 
 <br clear="all">
 

@@ -78,6 +78,11 @@ enum ScreenshotMode {
                         .frame(width: 320, height: 200)
                 )
             ),
+            (
+                "about",
+                CGSize(width: 340, height: 300),
+                AnyView(AboutView().frame(width: 340, height: 300))
+            ),
         ]
 
         for spec in specs {
