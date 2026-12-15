@@ -25,6 +25,7 @@ struct AboutView: View {
         }
         .padding(28)
         .frame(width: 340)
+        .background(.windowBackground)
     }
 }
 

@@ -193,6 +193,10 @@ enum ScreenshotMode {
         NSGraphicsContext.saveGraphicsState()
         NSGraphicsContext.current = context
         context.cgContext.scaleBy(x: scale, y: scale)
+        appearance.performAsCurrentDrawingAppearance {
+            NSColor.windowBackgroundColor.setFill()
+            NSBezierPath(rect: NSRect(origin: .zero, size: size)).fill()
+        }
         hosting.cacheDisplay(in: hosting.bounds, to: rep)
         NSGraphicsContext.restoreGraphicsState()
 
