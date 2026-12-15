@@ -160,8 +160,11 @@ func validateAboutBrandIcon(name: String, screenshot: URL, repoRoot: URL) -> Str
     guard let rgb = meanRGB(in: rep, crop: crop) else {
         return "\(name): could not sample icon crop"
     }
-    guard let cropSigma = cropStddev(in: rep, crop: crop), cropSigma >= 12 else {
-        return String(format: "%@: icon crop too flat (stddev %.1f)", name, cropSigma ?? 0)
+    guard let cropSigma = cropStddev(in: rep, crop: crop) else {
+        return "\(name): could not measure icon crop variation"
+    }
+    if cropSigma < 12 {
+        return String(format: "%@: icon crop too flat (stddev %.1f)", name, cropSigma)
     }
     // macOS placeholder app icon is cool blue with a flat grid; YardCast art is warm (sunrise / night).
     if rgb.b > rgb.r + 20 && rgb.b > rgb.g + 5 {
