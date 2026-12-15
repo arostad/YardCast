@@ -3,9 +3,7 @@ import SwiftUI
 struct AboutView: View {
     var body: some View {
         VStack(spacing: 14) {
-            Image(nsImage: NSApp.applicationIconImage)
-                .resizable()
-                .frame(width: 96, height: 96)
+            AppBrandIconView()
             Text("YardCast")
                 .font(.system(size: 22, weight: .semibold, design: .default))
             Text("Version \(BuildInfo.version)")

@@ -32,6 +32,7 @@ enum ScreenshotMode {
         guard isEnabled else { return }
         NSApp.setActivationPolicy(.accessory)
         NSApp.appearance = nsAppearance(for: appearanceToken)
+        ApplicationIconInstaller.installFromBundle()
         renderAllScreenshots()
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
             NSApp.terminate(nil)

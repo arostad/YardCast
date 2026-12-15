@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 LIGHT = ROOT / "yardcast-icons/v2/06-closeup.png"
 DARK = ROOT / "yardcast-icons/v3/06-night.jpg"
 ICONSET = ROOT / "YardCast/Assets.xcassets/AppIcon.appiconset"
+ABOUT_ICONSET = ROOT / "YardCast/Assets.xcassets/AboutAppIcon.imageset"
 DOCS_ICON = ROOT / "docs/icon.png"
 MASKED_DARK_PNG = ROOT / "yardcast-icons/v3/06-night.png"
 
@@ -126,6 +127,37 @@ def main() -> None:
         save_size(dark, base * 2, ICONSET / f"dark_{two_x}")
 
     (ICONSET / "Contents.json").write_text(json.dumps(build_contents(), indent=2) + "\n")
+
+    ABOUT_ICONSET.mkdir(parents=True, exist_ok=True)
+    save_size(light, 256, ABOUT_ICONSET / "about-light.png")
+    save_size(dark, 256, ABOUT_ICONSET / "about-dark.png")
+    save_size(light, 512, ABOUT_ICONSET / "about-light@2x.png")
+    save_size(dark, 512, ABOUT_ICONSET / "about-dark@2x.png")
+    (ABOUT_ICONSET / "Contents.json").write_text(
+        json.dumps(
+            {
+                "images": [
+                    {"filename": "about-light.png", "idiom": "universal", "scale": "1x"},
+                    {
+                        "appearances": [{"appearance": "luminosity", "value": "dark"}],
+                        "filename": "about-dark.png",
+                        "idiom": "universal",
+                        "scale": "1x",
+                    },
+                    {"filename": "about-light@2x.png", "idiom": "universal", "scale": "2x"},
+                    {
+                        "appearances": [{"appearance": "luminosity", "value": "dark"}],
+                        "filename": "about-dark@2x.png",
+                        "idiom": "universal",
+                        "scale": "2x",
+                    },
+                ],
+                "info": {"author": "xcode", "version": 1},
+            },
+            indent=2,
+        )
+        + "\n"
+    )
 
     DOCS_ICON.parent.mkdir(parents=True, exist_ok=True)
     save_size(light, 180, DOCS_ICON)

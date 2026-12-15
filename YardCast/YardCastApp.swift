@@ -5,8 +5,9 @@ struct YardCastApp: App {
     @State private var controller = AppController()
 
     init() {
-        if ScreenshotMode.isEnabled {
-            DispatchQueue.main.async {
+        DispatchQueue.main.async {
+            ApplicationIconInstaller.installFromBundle()
+            if ScreenshotMode.isEnabled {
                 ScreenshotMode.runImmediateCaptureIfNeeded()
             }
         }

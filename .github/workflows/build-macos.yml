@@ -46,6 +46,12 @@ jobs:
       - name: Build Apple Silicon app
         run: ./build.sh
 
+      - name: Verify app bundle icon metadata
+        run: |
+          set -euo pipefail
+          chmod +x Scripts/verify-app-bundle-icon.sh
+          ./Scripts/verify-app-bundle-icon.sh build/YardCast.app
+
       - name: Capture UI screenshots (demo data)
         run: |
           set -euo pipefail
