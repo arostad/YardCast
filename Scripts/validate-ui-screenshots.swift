@@ -65,9 +65,9 @@ struct IconCrop {
 }
 
 func iconCrop(in rep: NSBitmapImageRep, scale: Int) -> IconCrop {
-    let frameW = 340 * scale
+    let padding = 28 * scale
     let icon = 96 * scale
-    let x = max(0, (frameW - icon) / 2)
+    let x = padding
     let w = min(icon, rep.pixelsWide - x)
     let h = min(icon, rep.pixelsHigh)
     let searchMaxY = min(rep.pixelsHigh, 200 * scale)

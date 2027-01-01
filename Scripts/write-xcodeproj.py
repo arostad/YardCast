@@ -34,7 +34,7 @@ IDS = {
     "widgetRelease": "YC0000000000000000000065",
 }
 
-VERSION = "0.2.10"
+VERSION = "0.2.11"
 
 
 def discover_app_swift() -> list[str]:
