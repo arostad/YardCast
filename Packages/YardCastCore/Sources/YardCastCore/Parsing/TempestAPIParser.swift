@@ -33,6 +33,10 @@ public enum TempestAPIParser: Sendable {
         return try TempestUDPParser.parsePrecip(dict)
     }
 
+    public static func parseObsSTDictionary(_ dict: [String: Any]) throws -> APIObsSTObservation {
+        try parseObsST(dict)
+    }
+
     static func parseObsST(_ dict: [String: Any]) throws -> APIObsSTObservation {
         guard let obs = dict["obs"] as? [Any] else { throw TempestParseError.missingField("obs") }
         let row = try JSONValue.observationRow(from: obs)

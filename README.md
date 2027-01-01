@@ -1,10 +1,10 @@
 # YardCast
 
-<img src="docs/icon.png" width="180" align="left">
+<img src="docs/icon.png" width="180" align="left" alt="YardCast">
 
 A native Mac app for Tempest weather stations, with a dense dashboard, a menu bar readout, and widgets, using local UDP from the hub and/or the Tempest API.
 
-App carefully directed by [Andy Rostad](https://github.com/arostad).  Released under the [MIT License](https://github.com/arostad/YardCast/blob/main/LICENSE).
+App created by [Andy Rostad](https://github.com/arostad).  Released under the [MIT License](https://github.com/arostad/YardCast/blob/main/LICENSE).
 
 <br clear="all">
 
@@ -25,3 +25,9 @@ swift test --package-path Packages/YardCastCore
 ```
 
 Or open `YardCast.xcodeproj` and use the **YardCast** scheme (⌘B / ⌘U).
+
+Phase 1 (**v0.2.10**) adds LAN UDP discovery, Tempest cloud (Keychain token, REST + WebSocket), automatic local/cloud failover, Settings for station and units, and live current conditions in the dashboard and menu bar. Regenerate the Xcode project after pulling Swift file changes:
+
+```bash
+python3 Scripts/write-xcodeproj.py
+```
